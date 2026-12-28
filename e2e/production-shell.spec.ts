@@ -25,10 +25,10 @@ test.describe("Production shell", () => {
     });
   }
 
-  test("board login uses passwordless authentication", async ({ page }) => {
+  test("board login asks for a staff email and a password", async ({ page }) => {
     await page.goto("/auth/board-login");
     await expect(page.getByRole("heading", { name: "Board & Operator Access" })).toBeVisible();
     await expect(page.getByLabel("Staff email")).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    await expect(page.locator('input[type="password"]')).toHaveCount(1);
   });
 });
