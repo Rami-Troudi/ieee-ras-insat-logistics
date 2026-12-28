@@ -27,7 +27,6 @@ dist-ssr
 # Environment variables
 .env
 .env.*
-!.env.example
 .wrangler/
 .vercel/
 local.db*
@@ -49,3 +48,6 @@ graphify-out/cache/
 .env*
 .agents/
 skills-lock.json
+
+graphify-out/
+!.env.example

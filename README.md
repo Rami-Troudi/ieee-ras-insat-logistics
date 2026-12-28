@@ -1,90 +1,55 @@
-# IEEE RAS INSAT Logistics
+# IEEE RAS INSAT logistics
 
-Production logistics portal for IEEE RAS INSAT equipment borrowing and operational inventory management.
+The robotics chapter of IEEE INSAT lends boards, motors and sensors to its members. This site replaces the messages and spreadsheets: members ask for what they need, the logistics team hands it over and always knows where each piece is.
 
-## Current architecture
+![The catalogue: boards, motors and other parts](docs/images/catalogue.webp)
 
-- React + Vite frontend
-- Vercel deployment
-- Hono API
-- Turso/libSQL database
-- Drizzle-compatible SQL schema and migrations
-- Better Auth passwordless magic-link authentication
-- Brevo email delivery for magic links and staff verification codes
-- Server-side request validation, rate limiting, idempotency and audit logging
+## How a loan goes
 
-The repository is now in the real-backend phase. The old mock service layer and development persona switcher have been removed from the application.
-
-## Authentication
-
-Members and staff do not use application passwords.
-
-- Member registration creates or updates the server-side member record and sends a single-use magic link.
-- Staff sign in through a single-use magic link, followed by the existing short-lived staff verification step before operational actions.
-- Sessions are server-side and delivered through secure HTTP cookies.
-- Legacy application password data is removed by the security migration.
-
-## Borrowing lifecycle
-
-```
-Catalogue
-  -> Request
-  -> Human logistics review
-  -> 48h allocation
-  -> Physical handover
-  -> Active loan
-  -> Physical return inspection
-  -> Closed loan
+```mermaid
+flowchart LR
+  a[Request] --> b[Review]
+  b --> c[Set aside for 48 hours]
+  c --> d[Handed over]
+  d --> e[Returned and checked]
 ```
 
-Formal online borrowing is limited to the equipment classes defined by the product workflow. Clearance values are recorded and changed through human operational workflows; the application does not use a client-submitted clearance value as an authorization source.
+People stay in charge: nothing is lent or returned until someone from the team confirms it at the desk.
 
-## Inventory invariants
+- **Members** browse the catalogue without an account, and give their name, email and phone to send a request.
+- **The Board** reviews requests, hands over and takes back equipment, manages the stock, the projects, the people and the penalties, and runs inventory audits.
+- **Some equipment is restricted.** Only two classes can be requested online. The others go through the team.
+- **The numbers always add up**: total = available + set aside + borrowed + damaged + in repair + lost. Valuable items also have one record per unit.
 
-For each inventory item:
+![Requests waiting to be handed over](docs/images/requests.webp)
 
-```
-total =
-  available +
-  allocated +
-  borrowed +
-  damaged +
-  maintenance +
-  lost
-```
+## Run it
 
-Individually tracked equipment also keeps one asset record per owned unit.
-
-## Development
+You need Node.js 20 or newer.
 
 ```bash
 npm install
-npm run typecheck
-npm run lint
+npm run dev            # the pages only
+```
+
+With the server, copy `.env.example` to `.env.local`, fill it in, create the tables with `npm run db:migrate`, and run `npm run dev:vercel`.
+
+```bash
+npm run format:check && npm run lint && npm run typecheck
 npm run test
+npm run test:e2e
 npm run build
-npm run dev
 ```
 
-Production database migrations:
+Putting it online is explained in [docs/production/deployment.md](docs/production/deployment.md).
 
-```bash
-npm run db:migrate
-```
+## Where things are
 
-Production inventory seed:
+| Folder          | Content                                             |
+| --------------- | --------------------------------------------------- |
+| `src/worker/`   | the server: accounts, permissions, loans, inventory |
+| `src/features/` | the pages, one folder per subject                   |
+| `drizzle/`      | the changes of the database, in order               |
+| `scripts/`      | first administrator, migrations, inventory          |
 
-```bash
-npm run seed:inventory
-```
-
-The inventory seed requires `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. It validates stock conservation and individually tracked asset counts before writing data.
-
-## Repository structure
-
-- `src/worker/`: API, authentication, authorization, database adapter and domain RPCs
-- `src/services/remote.ts`: frontend-to-production API services
-- `src/features/`: member and board UI
-- `drizzle/`: database migrations
-- `scripts/`: production maintenance and seed scripts
-- `api/[...path].ts`: Vercel serverless entrypoint
+Built with React, TypeScript, Hono, Turso and Better Auth, on Vercel.

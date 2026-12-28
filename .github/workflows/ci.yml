@@ -1,4 +1,4 @@
-name: Pre-Backend Freeze Quality Gates
+name: CI
 
 on:
   push:

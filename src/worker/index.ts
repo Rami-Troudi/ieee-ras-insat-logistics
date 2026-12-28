@@ -219,7 +219,12 @@ app.post("/api/v1/auth/bootstrap-admin", async (c) => {
   ).first<{ id: string }>();
 
   if (superadminWithPassword) {
-    return jsonError(c, 403, "FORBIDDEN", "Initial superadmin is already configured. Please sign in.");
+    return jsonError(
+      c,
+      403,
+      "FORBIDDEN",
+      "Initial superadmin is already configured. Please sign in."
+    );
   }
 
   const body = await c.req
@@ -309,9 +314,7 @@ app.post("/api/v1/auth/bootstrap-admin", async (c) => {
 });
 
 app.post("/api/v1/auth/set-admin-password", async (c) => {
-  const body = await c.req
-    .json<{ email?: string; password?: string }>()
-    .catch(() => null);
+  const body = await c.req.json<{ email?: string; password?: string }>().catch(() => null);
 
   if (
     !body ||
@@ -345,7 +348,9 @@ app.post("/api/v1/auth/set-admin-password", async (c) => {
   const hashed = await hashPassword(password);
 
   await c.env.DB.batch([
-    c.env.DB.prepare("DELETE FROM account WHERE userId=? AND providerId='credential'").bind(user.id),
+    c.env.DB.prepare("DELETE FROM account WHERE userId=? AND providerId='credential'").bind(
+      user.id
+    ),
     c.env.DB.prepare(
       "INSERT INTO account(id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES(?, ?, 'credential', ?, ?, ?, ?)"
     ).bind(crypto.randomUUID(), user.id, user.id, hashed, timestamp, timestamp),
@@ -456,7 +461,6 @@ app.post("/api/v1/auth/borrower", async (c) => {
       ),
     ]);
   } else {
-
     const userId = `borrower-${await digest(email)}`;
     const existingUser = await c.env.DB.prepare(
       "SELECT id FROM user WHERE email=? COLLATE NOCASE OR id=?"
@@ -479,7 +483,6 @@ app.post("/api/v1/auth/borrower", async (c) => {
       ).bind(finalUserId, email, name, phone, membership, timestamp, timestamp),
     ]);
   }
-
 
   const user = await c.env.DB.prepare("SELECT * FROM app_users WHERE email=? COLLATE NOCASE")
     .bind(email)
@@ -1355,7 +1358,12 @@ app.delete("/api/v1/board/inventory/:id", async (c) => {
     .first<{ data: string; borrowed_quantity: number; allocated_quantity: number }>();
   if (!row) return jsonError(c, 404, "NOT_FOUND", "Inventory item not found");
   if (row.borrowed_quantity > 0)
-    return jsonError(c, 409, "CONFLICT", "Cannot delete item while units are borrowed on active loans");
+    return jsonError(
+      c,
+      409,
+      "CONFLICT",
+      "Cannot delete item while units are borrowed on active loans"
+    );
   if (row.allocated_quantity > 0)
     return jsonError(c, 409, "CONFLICT", "Cannot delete item with active pending allocations");
 
@@ -1363,7 +1371,9 @@ app.delete("/api/v1/board/inventory/:id", async (c) => {
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM request_lines WHERE item_id=?").bind(itemId),
     c.env.DB.prepare("DELETE FROM inventory_assets WHERE item_id=?").bind(itemId),
-    c.env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(itemId),
+    c.env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(
+      itemId
+    ),
     c.env.DB.prepare("DELETE FROM inventory WHERE id=?").bind(itemId),
     c.env.DB.prepare(
       "INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action,created_at,data) VALUES(?,?,?,?,?,?,?)"

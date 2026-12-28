@@ -105,6 +105,5 @@ export const DesktopBoardSidebar: React.FC = () => {
         </div>
       </div>
     </aside>
-
   );
 };

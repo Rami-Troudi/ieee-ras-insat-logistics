@@ -49,7 +49,6 @@ export const BoardItemDetailPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-
   if (isLoading || !item) {
     return (
       <PageContainer maxWidth="wide">
@@ -125,7 +124,9 @@ export const BoardItemDetailPage: React.FC = () => {
     e.preventDefault();
     if (quantityInput < 1) return;
     if (quantityInput > item.availableQuantity) {
-      setErrorMessage(`Cannot remove ${quantityInput} units. Only ${item.availableQuantity} units are available.`);
+      setErrorMessage(
+        `Cannot remove ${quantityInput} units. Only ${item.availableQuantity} units are available.`
+      );
       return;
     }
     try {
@@ -460,7 +461,9 @@ export const BoardItemDetailPage: React.FC = () => {
                 />
                 <p className="text-[11px] text-muted-foreground mt-1">
                   Current total: {item.totalQuantity} · New total will be:{" "}
-                  <strong className="text-foreground">{item.totalQuantity + (quantityInput || 0)}</strong>
+                  <strong className="text-foreground">
+                    {item.totalQuantity + (quantityInput || 0)}
+                  </strong>
                 </p>
               </div>
 
@@ -494,7 +497,9 @@ export const BoardItemDetailPage: React.FC = () => {
                   className="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{mutateStockMutation.isPending ? "Adding..." : `Add ${quantityInput} Unit(s)`}</span>
+                  <span>
+                    {mutateStockMutation.isPending ? "Adding..." : `Add ${quantityInput} Unit(s)`}
+                  </span>
                 </Button>
               </div>
             </form>
@@ -532,13 +537,16 @@ export const BoardItemDetailPage: React.FC = () => {
                   max={item.availableQuantity}
                   value={quantityInput}
                   onChange={(e) =>
-                    setQuantityInput(Math.max(1, Math.min(item.availableQuantity, parseInt(e.target.value) || 1)))
+                    setQuantityInput(
+                      Math.max(1, Math.min(item.availableQuantity, parseInt(e.target.value) || 1))
+                    )
                   }
                   className="h-9 text-sm font-semibold"
                   autoFocus
                 />
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Available to remove: <strong className="text-foreground">{item.availableQuantity}</strong> · New
+                  Available to remove:{" "}
+                  <strong className="text-foreground">{item.availableQuantity}</strong> · New
                   available will be:{" "}
                   <strong className="text-foreground">
                     {Math.max(0, item.availableQuantity - (quantityInput || 0))}
@@ -577,7 +585,9 @@ export const BoardItemDetailPage: React.FC = () => {
                 >
                   <Minus className="w-3.5 h-3.5" />
                   <span>
-                    {mutateStockMutation.isPending ? "Removing..." : `Remove ${quantityInput} Unit(s)`}
+                    {mutateStockMutation.isPending
+                      ? "Removing..."
+                      : `Remove ${quantityInput} Unit(s)`}
                   </span>
                 </Button>
               </div>

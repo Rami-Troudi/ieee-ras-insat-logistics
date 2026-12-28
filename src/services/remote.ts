@@ -151,7 +151,9 @@ function getStoredBorrowerPersona(): UserPersona | null {
         };
       }
     }
-  } catch {}
+  } catch {
+    // the page still works without it
+  }
   return null;
 }
 
@@ -165,7 +167,9 @@ async function refreshSession() {
       cachedPersona = persona;
       try {
         localStorage.setItem("ras_borrower_persona", JSON.stringify(persona));
-      } catch {}
+      } catch {
+        // the page still works without it
+      }
       listeners.forEach((listener) => listener(persona));
       return persona;
     }
@@ -218,7 +222,9 @@ export const remoteAuthService = {
           phone: input.phone.trim(),
         })
       );
-    } catch {}
+    } catch {
+      // the page still works without it
+    }
     listeners.forEach((listener) => listener(cachedPersona));
 
     return {
@@ -242,7 +248,9 @@ export const remoteAuthService = {
       localStorage.removeItem("ras_borrower_profile");
       localStorage.removeItem("ras_borrower_email");
       localStorage.removeItem("ras_onboarding_completed");
-    } catch {}
+    } catch {
+      // the page still works without it
+    }
     void api("/api/auth/sign-out", { method: "POST" })
       .catch(() => undefined)
       .finally(() => {

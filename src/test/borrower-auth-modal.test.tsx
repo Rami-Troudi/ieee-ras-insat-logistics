@@ -144,4 +144,3 @@ describe("BorrowerAuthModal Component", () => {
     expect(current.status).toBe("ACTIVE");
   });
 });
-

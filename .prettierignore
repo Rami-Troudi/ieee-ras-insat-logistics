@@ -1,6 +1,5 @@
 dist
 node_modules
-Context
 *.png
 *.svg
 *.jpg
@@ -11,7 +10,5 @@ Context
 *.stl
 package-lock.json
 tsconfig.tsbuildinfo
-docs/design/screenshots
-graphify-out/
 .playwright-cli/
 api/**

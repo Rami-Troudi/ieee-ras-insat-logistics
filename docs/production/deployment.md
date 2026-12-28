@@ -1,6 +1,6 @@
 # Production deployment on Vercel Hobby
 
-The application is prepared for Vercel Functions and Turso/libSQL. A production deployment still requires a Vercel project and production environment variables; never copy the test values from `.dev.vars.example` into production.
+The application is prepared for Vercel Functions and Turso/libSQL. A production deployment still requires a Vercel project and production environment variables; never copy the test values from `.env.example` into production.
 
 ## One-time project setup
 

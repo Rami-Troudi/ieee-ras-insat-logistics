@@ -272,11 +272,7 @@ export const BoardLoginPage: React.FC = () => {
               </p>
             )}
 
-            <Button
-              type="submit"
-              disabled={isBusy}
-              className="w-full min-h-[44px] gap-2 font-bold"
-            >
+            <Button type="submit" disabled={isBusy} className="w-full min-h-[44px] gap-2 font-bold">
               <UserPlus className="w-4 h-4" />
               {isBusy ? "Initializing…" : "Set Up Superadmin & Enter Board"}
             </Button>
@@ -371,11 +367,7 @@ export const BoardLoginPage: React.FC = () => {
               </p>
             )}
 
-            <Button
-              type="submit"
-              disabled={isBusy}
-              className="w-full min-h-[44px] gap-2 font-bold"
-            >
+            <Button type="submit" disabled={isBusy} className="w-full min-h-[44px] gap-2 font-bold">
               <KeyRound className="w-4 h-4" />
               {isBusy ? "Saving…" : "Set Password & Enter Board"}
             </Button>
@@ -482,7 +474,6 @@ export const BoardLoginPage: React.FC = () => {
             ← Back to Equipment Catalogue
           </Link>
         </p>
-
       </div>
     </div>
   );

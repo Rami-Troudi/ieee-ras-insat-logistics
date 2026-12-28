@@ -86,10 +86,7 @@ export const MemberProfilePage: React.FC = () => {
               {isEmailOnly ? (
                 "Email contact only · not verified"
               ) : (
-                <>
-                  Membership:{" "}
-                  {p.affiliation === "EXTERNAL" ? "External" : "IEEE"}
-                </>
+                <>Membership: {p.affiliation === "EXTERNAL" ? "External" : "IEEE"}</>
               )}
             </span>
           </div>
@@ -201,4 +198,3 @@ export const MemberProfilePage: React.FC = () => {
     </div>
   );
 };
-

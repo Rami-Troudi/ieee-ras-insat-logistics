@@ -92,6 +92,5 @@ export const DesktopSidebar: React.FC<{ isBoard?: boolean }> = ({ isBoard = fals
         </div>
       </div>
     </aside>
-
   );
 };

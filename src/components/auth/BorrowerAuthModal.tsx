@@ -115,7 +115,7 @@ export const BorrowerAuthModal: React.FC<BorrowerAuthModalProps> = ({
             latestSaved.lastName ||
             (latestSaved.name ? latestSaved.name.split(" ").slice(1).join(" ") : ""),
           email: latestSaved.email || "",
-          membership: (latestSaved.membership === "EXTERNAL" ? "EXTERNAL" : "IEEE"),
+          membership: latestSaved.membership === "EXTERNAL" ? "EXTERNAL" : "IEEE",
           phone: latestSaved.phone || "",
         });
       }

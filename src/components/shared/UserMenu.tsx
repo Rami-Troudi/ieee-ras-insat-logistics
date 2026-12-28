@@ -126,7 +126,6 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isBoard = false }) => {
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>
         </DropdownMenuItem>
-
       </DropdownMenuContent>
     </DropdownMenu>
   );

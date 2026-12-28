@@ -288,7 +288,14 @@ export async function dispatchBoardRpc(
       }
       const row = await env.DB.prepare("SELECT * FROM inventory WHERE id=?")
         .bind(payload.itemId)
-        .first<{ id: string; name: string; category: string; equipment_class: string; data: string; updated_at: number }>();
+        .first<{
+          id: string;
+          name: string;
+          category: string;
+          equipment_class: string;
+          data: string;
+          updated_at: number;
+        }>();
       if (!row) return fail(404, "NOT_FOUND", "Inventory item not found");
 
       const item = decode<any>(row.data);
@@ -317,14 +324,16 @@ export async function dispatchBoardRpc(
       const updatedAt = Math.max(stamp(), row.updated_at + 1);
       await env.DB.prepare(
         "UPDATE inventory SET name=?, category=?, equipment_class=?, data=?, updated_at=? WHERE id=?"
-      ).bind(
-        item.name,
-        item.category,
-        item.equipmentClass,
-        JSON.stringify(item),
-        updatedAt,
-        row.id
-      ).run();
+      )
+        .bind(
+          item.name,
+          item.category,
+          item.equipmentClass,
+          JSON.stringify(item),
+          updatedAt,
+          row.id
+        )
+        .run();
 
       audit(env, actor, "INVENTORY", item.id, "ITEM_UPDATED", {
         imageUrl: item.imageUrl,
@@ -334,7 +343,6 @@ export async function dispatchBoardRpc(
       return ok(item);
     }
     if (method === "setBorrowerVisibility") {
-
       const [itemId, visible] = args as [string, boolean];
       if (typeof visible !== "boolean")
         return fail(400, "VALIDATION", "Visibility must be true or false");
@@ -395,7 +403,9 @@ export async function dispatchBoardRpc(
       await env.DB.batch([
         env.DB.prepare("DELETE FROM request_lines WHERE item_id=?").bind(itemId),
         env.DB.prepare("DELETE FROM inventory_assets WHERE item_id=?").bind(itemId),
-        env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(itemId),
+        env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(
+          itemId
+        ),
         env.DB.prepare("DELETE FROM inventory WHERE id=?").bind(itemId),
         audit(env, actor, "INVENTORY", itemId, "INVENTORY_DELETED", { name: item.name }),
       ]);
@@ -554,7 +564,11 @@ async function mutateStock(env: Env, actor: AppUser, payload: any): Promise<RpcR
       return [] as any[];
     }
     if (!Array.isArray(payload.newAssets) || payload.newAssets.length !== count) {
-      const prefix = item.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "UNIT";
+      const prefix =
+        item.name
+          .replace(/[^A-Za-z0-9]/g, "")
+          .slice(0, 6)
+          .toUpperCase() || "UNIT";
       payload.newAssets = Array.from({ length: count }, (_, i) => ({
         serialNumber: `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${i + 1}`,
         condition: "GOOD",

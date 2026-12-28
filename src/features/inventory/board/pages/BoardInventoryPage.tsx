@@ -103,7 +103,6 @@ export const BoardInventoryPage: React.FC = () => {
     }
   };
 
-
   const handleConfirmDelete = async () => {
     if (!itemToDelete) return;
     if ((itemToDelete.borrowedQuantity || 0) > 0) {
@@ -330,7 +329,12 @@ export const BoardInventoryPage: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
-                            <Button asChild size="sm" variant="outline" className="h-8 text-xs gap-1">
+                            <Button
+                              asChild
+                              size="sm"
+                              variant="outline"
+                              className="h-8 text-xs gap-1"
+                            >
                               <Link to={`/board/inventory/${item.id}`}>
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Manage</span>

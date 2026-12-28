@@ -334,7 +334,9 @@ async function dispatchBoardRpc(env, actor, input) {
       await env.DB.batch([
         env.DB.prepare("DELETE FROM request_lines WHERE item_id=?").bind(itemId),
         env.DB.prepare("DELETE FROM inventory_assets WHERE item_id=?").bind(itemId),
-        env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(itemId),
+        env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(
+          itemId
+        ),
         env.DB.prepare("DELETE FROM inventory WHERE id=?").bind(itemId),
         audit(env, actor, "INVENTORY", itemId, "INVENTORY_DELETED", { name: item.name })
       ]);
@@ -2421,7 +2423,12 @@ app.post("/api/v1/auth/bootstrap-admin", async (c) => {
      WHERE u.role = 'SUPERADMIN' AND u.status = 'ACTIVE' LIMIT 1`
   ).first();
   if (superadminWithPassword) {
-    return jsonError(c, 403, "FORBIDDEN", "Initial superadmin is already configured. Please sign in.");
+    return jsonError(
+      c,
+      403,
+      "FORBIDDEN",
+      "Initial superadmin is already configured. Please sign in."
+    );
   }
   const body = await c.req.json().catch(() => null);
   if (!body || typeof body.email !== "string" || !/^\S+@\S+\.\S+$/.test(body.email.trim()) || typeof body.name !== "string" || body.name.trim().length < 2 || typeof body.password !== "string" || body.password.length < 8) {
@@ -2508,7 +2515,9 @@ app.post("/api/v1/auth/set-admin-password", async (c) => {
   const timestamp = now();
   const hashed = await hashPassword(password);
   await c.env.DB.batch([
-    c.env.DB.prepare("DELETE FROM account WHERE userId=? AND providerId='credential'").bind(user.id),
+    c.env.DB.prepare("DELETE FROM account WHERE userId=? AND providerId='credential'").bind(
+      user.id
+    ),
     c.env.DB.prepare(
       "INSERT INTO account(id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES(?, ?, 'credential', ?, ?, ?, ?)"
     ).bind(crypto.randomUUID(), user.id, user.id, hashed, timestamp, timestamp),
@@ -3267,14 +3276,21 @@ app.delete("/api/v1/board/inventory/:id", async (c) => {
   ).bind(itemId).first();
   if (!row) return jsonError(c, 404, "NOT_FOUND", "Inventory item not found");
   if (row.borrowed_quantity > 0)
-    return jsonError(c, 409, "CONFLICT", "Cannot delete item while units are borrowed on active loans");
+    return jsonError(
+      c,
+      409,
+      "CONFLICT",
+      "Cannot delete item while units are borrowed on active loans"
+    );
   if (row.allocated_quantity > 0)
     return jsonError(c, 409, "CONFLICT", "Cannot delete item with active pending allocations");
   const item = parseJson(row.data);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM request_lines WHERE item_id=?").bind(itemId),
     c.env.DB.prepare("DELETE FROM inventory_assets WHERE item_id=?").bind(itemId),
-    c.env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(itemId),
+    c.env.DB.prepare("DELETE FROM record_store WHERE kind='inventory_event' AND owner_id=?").bind(
+      itemId
+    ),
     c.env.DB.prepare("DELETE FROM inventory WHERE id=?").bind(itemId),
     c.env.DB.prepare(
       "INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action,created_at,data) VALUES(?,?,?,?,?,?,?)"
